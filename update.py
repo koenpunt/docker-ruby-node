@@ -2,8 +2,9 @@
 """Regenerate Dockerfiles, versions.json, docker-compose.yml and the README
 table from the upstream official images.
 
-Ruby versions come from docker-library/ruby; Node.js LTS lines and their
-Dockerfiles come from nodejs/docker-node. Every supported Ruby is paired with
+Ruby versions come from docker-library/ruby; Node.js lines and their
+Dockerfiles come from nodejs/docker-node, and their LTS dates from the
+nodejs/Release schedule. Every supported Ruby is paired with
 every Node.js major that is currently in (active or maintenance) LTS.
 
 Usage: python3 update.py
@@ -18,6 +19,7 @@ import urllib.request
 
 RUBY_VERSIONS_URL = "https://raw.githubusercontent.com/docker-library/ruby/master/versions.json"
 NODE_VERSIONS_URL = "https://raw.githubusercontent.com/nodejs/docker-node/main/versions.json"
+NODE_SCHEDULE_URL = "https://raw.githubusercontent.com/nodejs/Release/main/schedule.json"
 NODE_DOCKERFILE_URL = "https://raw.githubusercontent.com/nodejs/docker-node/main/{major}/{variant}/Dockerfile"
 
 # Yarn v1 Classic is frozen; docker-node stopped bundling it as of Node.js 26.
@@ -53,11 +55,15 @@ def ruby_versions(variants):
 
 def node_lts_majors(today):
     """Node.js majors whose LTS has started and that have not reached end of life."""
+    # docker-node's versions.json no longer carries LTS and end-of-life dates,
+    # so take those from the official release schedule.
     data = json.loads(fetch(NODE_VERSIONS_URL))
+    schedule = json.loads(fetch(NODE_SCHEDULE_URL))
     result = {}
     for major, info in data.items():
-        lts = info.get("lts")
-        if lts and lts <= today < info["end"]:
+        release = schedule.get(f"v{major}", {})
+        lts, end = release.get("lts"), release.get("end")
+        if lts and end and lts <= today < end:
             result[major] = info
     return dict(sorted(result.items(), key=lambda item: int(item[0])))
 
