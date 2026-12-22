@@ -2,11 +2,11 @@
 
 ARG RUBY_VERSION
 
-FROM ruby:${RUBY_VERSION}-alpine3.24
+FROM ruby:${RUBY_VERSION}-alpine3.25
 
-# Below is verbatim from https://github.com/nodejs/docker-node/blob/main/26/alpine3.24/Dockerfile
+# Below is verbatim from https://github.com/nodejs/docker-node/blob/main/26/alpine3.25/Dockerfile
 
-ENV NODE_VERSION=26.13.0
+ENV NODE_VERSION=26.15.1
 
 RUN addgroup -g 1000 node \
     && adduser -u 1000 -G node -s /bin/sh -D node \
@@ -29,7 +29,6 @@ RUN addgroup -g 1000 node \
     && for key in \
       5BE8A3F6C8A5C01D106C0AD820B1A390B168D356 \
       DD792F5973C6DE52C432CBDAC77ABFA00DDBF2B7 \
-      CC68F5A3106FF448322E48ED27F5E38D5B0A215F \
       890C08DB8579162FEE0DF9DB8BEAB4DFCF555EF4 \
       C82FA3AE1CBEDC6BE46B9360C43CEC45C17AB93C \
       108F52B48DB57BB0CC439B2997B01419BD92F80A \
